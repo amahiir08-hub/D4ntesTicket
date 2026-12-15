@@ -1,0 +1,7 @@
+{
+  "name": "SPEAR Ticket AutoClaim",
+  "description": "Auto jump, claim and message for new tickets",
+  "authors": [{ "name": "SPEAR" }],
+  "main": "index.js",
+  "vendetta": { "icon": "ic_message_edit" }
+}
