@@ -238,12 +238,12 @@
 
         try {
             await pressing;
-            markActive(channelId);
-            log("claimed", channelId);
-            toast("Claim tdar ✅");
-            if (storage.autoMessage && String(storage.messageContent || "").trim()) {
-                sendText(channelId, String(storage.messageContent).trim());
+            if (storage.autoMessage) {
+                const text = String(storage.messageContent || "").trim();
+                if (text) sendText(channelId, text);
             }
+            markActive(channelId);
+            toast("Claim tdar ✅");
         } catch (e) {
             log("claim failed", e);
             toast("Claim ma tdarch ❌ (" + (e && (e.status || e.message) || "error") + ")");
@@ -306,8 +306,18 @@
     }
 
     function onMessageCreate({ message, optimistic }) {
-        if (optimistic || !message || !watching.has(message.channel_id)) return;
-        if (Date.now() > watching.get(message.channel_id)) { watching.delete(message.channel_id); return; }
+        if (optimistic || !message) return;
+        const cid = message.channel_id;
+        if (!watching.has(cid)) {
+            // Fast path: the Claim message arrived before/without a channel event.
+            if (!storage.autoClaim || handled.has(cid) || !findClaimButton(message)) return;
+            const ch = ChannelStore.getChannel(cid);
+            if (!isTargetTicket(ch) || channelAgeMs(cid) > 2 * 60 * 1000) return;
+            handleNewTicket(ch);
+        } else if (Date.now() > watching.get(cid)) {
+            watching.delete(cid);
+            return;
+        }
         claimFrom(message);
     }
 
