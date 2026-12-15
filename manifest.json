@@ -3,5 +3,6 @@
   "description": "Auto jump, claim and message for new tickets",
   "authors": [{ "name": "SPEAR" }],
   "main": "index.js",
+  "hash": "d05cf036db395de81fd062603155196e9d7b70c8e9d85c0aeeff2d58530653a8",
   "vendetta": { "icon": "ic_message_edit" }
 }
