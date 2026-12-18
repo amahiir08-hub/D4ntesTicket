@@ -1,13 +1,13 @@
 {
-  "name": "SPEAR Ticket AutoClaim",
+  "name": "D4NTES Ticket AutoClaim",
   "description": "Auto jump, claim and message for new tickets",
   "authors": [
     {
-      "name": "SPEAR"
+      "name": "D4NTES"
     }
   ],
   "main": "index.js",
-  "hash": "9b8ce651cab8dcee5ae461761de28254eae250bb99831dfd62674a040ad400e5",
+  "hash": "e70d9a9c9de7780805597dafc981cd5286cb3abe252041f02a6ee48e6b779e69",
   "vendetta": {
     "icon": "ic_message_edit"
   }
