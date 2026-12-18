@@ -1,13 +1,13 @@
 (() => {
     /*
-     * SPEAR Ticket AutoClaim — Android (Revenge / Vendetta-compatible plugin)
+     * D4NTES Ticket AutoClaim — Android (Revenge / Vendetta-compatible plugin)
      * New ticket in "Tickets help" -> open it -> press Claim (sent directly to Discord) -> send "wi".
      * Skips Claim while you still have another claimed ticket open.
      */
     const TARGET_GUILD_ID = "1376614588342341742";
     const TARGET_CATEGORY_NAME = "Tickets help";
     const WATCH_MS = 60 * 1000;
-    const TAG = "[SPEAR Ticket]";
+    const TAG = "[D4NTES Ticket]";
 
     const { metro, ui, plugin, storage: vdStorage, logger } = vendetta;
     const { findByProps, findByStoreName, common } = metro;
@@ -16,6 +16,7 @@
 
     const ChannelStore = findByStoreName("ChannelStore");
     const AuthenticationStore = findByStoreName("AuthenticationStore");
+    const SelectedChannelStore = findByStoreName("SelectedChannelStore");
     const RestAPI = findByProps("getAPIBaseURL", "post") || findByProps("get", "post", "put", "del");
     const MessageActions = common.messageUtil || findByProps("sendMessage", "receiveMessage");
     const NavRouter = findByProps("transitionToGuild");
@@ -181,6 +182,14 @@
         }
     }
 
+    // True if you are connected to a voice channel. If Discord's store cannot be read, do not block.
+    function inVoice() {
+        try {
+            if (!SelectedChannelStore || !SelectedChannelStore.getVoiceChannelId) return true;
+            return !!SelectedChannelStore.getVoiceChannelId();
+        } catch { return true; }
+    }
+
     /* ---------- "already have a claimed ticket" ---------- */
 
     function activeList() {
@@ -216,6 +225,12 @@
         if (!button) return false;
         const channelId = message.channel_id;
         watching.delete(channelId);
+
+        if (storage.requireVoice && !inVoice()) {
+            log("not claiming", channelId, "- not in a voice channel");
+            toast("Ma drtch Claim: nta machi f voice");
+            return true;
+        }
 
         if (storage.skipIfBusy) {
             const other = busyWithOther(channelId);
@@ -338,9 +353,10 @@
             label, subLabel: sub, value: !!storage[key], onValueChange: v => { storage[key] = v; }
         });
         return h(ReactNative.ScrollView, { style: { flex: 1 } },
-            h(FormSection, { title: "SPEAR Ticket AutoClaim" },
+            h(FormSection, { title: "D4NTES Ticket AutoClaim" },
                 sw("autoJump", "Auto Jump", "Open new tickets in Tickets help"),
                 sw("autoClaim", "Auto Claim", "Press Claim in the new ticket"),
+                sw("requireVoice", "Only In Voice", "Claim only while you are in a voice channel"),
                 sw("skipIfBusy", "Skip If Busy", "No Claim while you still have a claimed ticket open"),
                 sw("autoMessage", "Auto Message", "Send the message below after Claim"),
                 h(FormInput, {
@@ -365,7 +381,7 @@
     return {
         onLoad() {
             const defaults = {
-                autoJump: true, autoClaim: true, skipIfBusy: true, autoMessage: true,
+                autoJump: true, autoClaim: true, requireVoice: true, skipIfBusy: true, autoMessage: true,
                 messageContent: "wi", vibrate: true, playSound: true, showToasts: true, activeTickets: []
             };
             for (const [k, v] of Object.entries(defaults)) if (storage[k] === undefined) storage[k] = v;
@@ -373,7 +389,7 @@
 
             for (const [event, fn] of subs) FluxDispatcher.subscribe(event, fn);
             log("started; RestAPI:", !!RestAPI, "MessageActions:", !!MessageActions);
-            if (!RestAPI) toast("SPEAR Ticket: RestAPI ma tl9atch, Claim ma ghadich ykhdem");
+            if (!RestAPI) toast("D4NTES Ticket: RestAPI ma tl9atch, Claim ma ghadich ykhdem");
         },
         onUnload() {
             for (const [event, fn] of subs) FluxDispatcher.unsubscribe(event, fn);
